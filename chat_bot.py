@@ -1,6 +1,8 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+import tiktoken
+from transformers import AutoTokenizer
 
 load_dotenv() # loads .env from current directory
 
@@ -35,11 +37,21 @@ class ChatBot:
         return response.choices[0].message.content
         
     def chat(self):
+            encoding = AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")
+            # encoding = tiktoken.get_encoding("cl100k_base")
             while True:
                 user_input =input("Ask something: (type 'q' to terminate)").strip().lower()
+                
+                
                 if user_input == 'q':
                     print("Terminating the chat bot. Goodbye!")
                     break
+                
+                # print(encoding.encode(user_input)) #to get the token id
+                token_count = len(encoding.encode(user_input))
+                if token_count > 10:
+                    print("Input exceeds limit. Please keep your input short.")
+                    continue
                 bot_answer = self.bot(user_input)
                 self.history.append({"role": "assistant", "content": bot_answer})
                 print(bot_answer)
