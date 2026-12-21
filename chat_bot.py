@@ -6,42 +6,57 @@ load_dotenv() # loads .env from current directory
 
 api_key = os.getenv("GROQ_API_KEY")
 
-llm = OpenAI(
-    api_key=api_key,
-    base_url="https://api.groq.com/openai/v1",
-)
-
-history = [{ 
-    "role": "system", "content": "You are a helpful assistant. Your name is IdyllicBot. Introduce yourself in the first message, give short and helpful answers, and ask questions to clarify the user's request."
-}]
-
-def bot(message):
-    history.append({"role": "user", "content": message})
-    response = llm.chat.completions.create(
-         model="openai/gpt-oss-20b",
-    messages=[
-        *history
-    #   {
-    #     "role": "user",
-    #     "content": message
-    #   }
-    ],
-    temperature=0.7,
-    )
-    return response.choices[0].message.content 
-
-def chat():
-        while True:
-            user_input =input("Ask something: (type 'q' to terminate)").strip().lower()
-            if user_input == 'q':
-                print("Terminating the chat bot. Goodbye!")
-                break
-            bot_answer = bot(user_input)
-            history.append({"role": "assistant", "content": bot_answer})
-            print(bot_answer)
+class ChatBot:
+    def  __init__(self):
+        self.llm = OpenAI(
+            api_key=api_key,
+            base_url="https://api.groq.com/openai/v1",
+        )
+        self.history = [{ 
+            "role": "system", "content": "You are a helpful assistant. Your name is IdyllicBot. Introduce yourself in the first message, give short and helpful answers, and ask questions to clarify the user's request."
+        }]
+        self.total_tokens = 0
+        self.input_tokens = 0
+        self.output_tokens = 0
+        
+    def bot(self,message):
+        self.history.append({"role": "user", "content": message})
+        response = self.llm.chat.completions.create(
+            model="openai/gpt-oss-20b",
+        messages=[
+            *self.history
+        ],
+        temperature=0.7,
+         )
+        self.total_tokens += response.usage.total_tokens
+        self.input_tokens += response.usage.prompt_tokens
+        self.output_tokens += response.usage.completion_tokens
+            
+        return response.choices[0].message.content
+        
+    def chat(self):
+            while True:
+                user_input =input("Ask something: (type 'q' to terminate)").strip().lower()
+                if user_input == 'q':
+                    print("Terminating the chat bot. Goodbye!")
+                    break
+                bot_answer = self.bot(user_input)
+                self.history.append({"role": "assistant", "content": bot_answer})
+                print(bot_answer)
+                    
+    def report(self):
+        for message in self.history:
+            print (message)
+        print(f"Input tokens used: {self.input_tokens}")
+        print(f"Output tokens used: {self.output_tokens}")
+        print(f"Total tokens used: {self.total_tokens}")
+        print(f"Cost: ₦{self.input_tokens * 50 + self.output_tokens * 80}")
 
 def main():
-        chat()
+        bot = ChatBot()
+        bot.chat()
+        bot.report()
+        
 
 
 if __name__ == "__main__":
