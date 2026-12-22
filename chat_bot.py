@@ -1,7 +1,7 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
-import tiktoken
+# import tiktoken
 from transformers import AutoTokenizer
 
 load_dotenv() # loads .env from current directory
@@ -49,9 +49,17 @@ class ChatBot:
                 
                 # print(encoding.encode(user_input)) #to get the token id
                 token_count = len(encoding.encode(user_input))
+                # print(f"Token ids: {encoding.encode(user_input)}")
+                # print(f"Token count for input: {token_count}")
+                
                 if token_count > 10:
                     print("Input exceeds limit. Please keep your input short.")
                     continue
+                
+                if self.total_tokens > 300:
+                    print("Token limit exceeded. Please start a new session.")
+                    break
+                
                 bot_answer = self.bot(user_input)
                 self.history.append({"role": "assistant", "content": bot_answer})
                 print(bot_answer)
