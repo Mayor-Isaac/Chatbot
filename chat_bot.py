@@ -24,6 +24,19 @@ class ChatBot:
         self.input_tokens = 0
         self.output_tokens = 0
         
+    
+    def trim_history(self, max_number=4):
+        # Trim the history to keep only the last max_number_of_messages messages
+        if len(self.history) < max_number:
+            return
+        
+        system_messages = [h for h in self.history if h["role"] == "system"]
+        other_messages = [h for h in self.history if h["role"] != "system"]
+        
+        trimmed_messages = other_messages[-max_number:]  # Keep only the last max_number messages
+        
+        self.history = [*system_messages, *trimmed_messages]
+        
     def bot(self,message):
         self.history.append({"role": "user", "content": message})
         # response = self.llm.chat.completions.create(
@@ -64,6 +77,8 @@ class ChatBot:
         print()  # Print a newline after the streaming response is complete
         
         self.history.append({"role": "assistant", "content": response_text})
+        
+        self.trim_history() 
             
         return response_text
         
@@ -85,7 +100,7 @@ class ChatBot:
                     print("Input exceeds limit. Please keep your input short.")
                     continue
                 
-                if self.total_tokens > 300:
+                if self.total_tokens > 10000:
                     print("Token limit exceeded. Please start a new session.")
                     break
                 
