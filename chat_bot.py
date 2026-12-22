@@ -24,6 +24,8 @@ class ChatBot:
         self.input_tokens = 0
         self.output_tokens = 0
         
+        self.iteration = 0
+        
     
     def trim_history(self, max_number=4):
         # Trim the history to keep only the last max_number_of_messages messages
@@ -36,6 +38,30 @@ class ChatBot:
         trimmed_messages = other_messages[-max_number:]  # Keep only the last max_number messages
         
         self.history = [*system_messages, *trimmed_messages]
+        
+        
+    def summarize_history(self):
+        if self.iteration % 5 != 0:
+            return
+        
+        system_messages = [h for h in self.history if h["role"] == "system"]
+        other_messages = [h for h in self.history if h["role"] != "system"]
+        
+        early_messages, last_messages = (other_messages[0:5], other_messages[5:]) 
+        
+        response = self.llm.chat.completions.create(
+                    model="openai/gpt-oss-20b",
+                messages=[
+                    {"role": "system", "content": "Summarize the above conversation in a few sentences, and keep the summary concise. Then, continue the conversation with the user."},
+                    *early_messages,
+                ],
+                 )
+        
+        summarized_message = {"role": "system", "content": f'''This is the summary of the previous conversation: {response.choices[0].message.content}'''}
+        
+        self.history = [*system_messages, summarized_message, *last_messages]
+        
+        print("Conversation summarized to keep the history concise.")
         
     def bot(self,message):
         self.history.append({"role": "user", "content": message})
@@ -78,7 +104,9 @@ class ChatBot:
         
         self.history.append({"role": "assistant", "content": response_text})
         
-        self.trim_history() 
+        # self.trim_history() # Call the trim_history method to keep the history within limits
+        
+        self.summarize_history()  # Call the summarize_history method
             
         return response_text
         
@@ -86,6 +114,7 @@ class ChatBot:
             encoding = AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")
             # encoding = tiktoken.get_encoding("cl100k_base")
             while True:
+                self.iteration += 1
                 user_input =input("Ask something: (type 'q' to terminate)").strip().lower()
                 if user_input == 'q':
                     print("Terminating the chat bot. Goodbye!")
