@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+import time
 # import tiktoken
 from transformers import AutoTokenizer
 
@@ -25,30 +26,52 @@ class ChatBot:
         
     def bot(self,message):
         self.history.append({"role": "user", "content": message})
+        # response = self.llm.chat.completions.create(
+        #     model="openai/gpt-oss-20b",
+        # messages=[
+        #     *self.history
+        # ],
+        # temperature=0.7,
+        #  )
+        # self.total_tokens += response.usage.total_tokens
+        # self.input_tokens += response.usage.prompt_tokens
+        # self.output_tokens += response.usage.completion_tokens
+            
+        # return response.choices[0].message.content
+
+    # Streaming the response from the model
         response = self.llm.chat.completions.create(
             model="openai/gpt-oss-20b",
         messages=[
             *self.history
         ],
         temperature=0.7,
+        stream=True,
          )
-        self.total_tokens += response.usage.total_tokens
-        self.input_tokens += response.usage.prompt_tokens
-        self.output_tokens += response.usage.completion_tokens
+        response_text = ""
+        for chunk in response:
+            if chunk.choices:
+                delta = chunk.choices[0].delta.content
+                if delta:
+                    print(delta, end='', flush=True)
+                    response_text += delta
+                    time.sleep(0.09)  # Optional: Add a small delay for better streaming effect 
+            if chunk.usage:
+                self.total_tokens += chunk.usage.total_tokens
+                self.input_tokens += chunk.usage.prompt_tokens
+                self.output_tokens += chunk.usage.completion_tokens
+        
+        print()  # Print a newline after the streaming response is complete
+        
+        self.history.append({"role": "assistant", "content": response_text})
             
-        return response.choices[0].message.content
+        return response_text
         
     def chat(self):
             encoding = AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")
             # encoding = tiktoken.get_encoding("cl100k_base")
-            encoding = AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")
-            # encoding = tiktoken.get_encoding("cl100k_base")
             while True:
                 user_input =input("Ask something: (type 'q' to terminate)").strip().lower()
-                
-                
-                
-                
                 if user_input == 'q':
                     print("Terminating the chat bot. Goodbye!")
                     break
@@ -66,9 +89,10 @@ class ChatBot:
                     print("Token limit exceeded. Please start a new session.")
                     break
                 
-                bot_answer = self.bot(user_input)
-                self.history.append({"role": "assistant", "content": bot_answer})
-                print(bot_answer)
+                # bot_answer = 
+                self.bot(user_input)
+                # self.history.append({"role": "assistant", "content": bot_answer})
+                # print(bot_answer)
                     
     def report(self):
         for message in self.history:
