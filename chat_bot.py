@@ -4,6 +4,8 @@ from openai import OpenAI
 # import tiktoken
 from transformers import AutoTokenizer
 
+import utils.transport
+import utils.session
 load_dotenv() # loads .env from current directory
 
 api_key = os.getenv("GROQ_API_KEY")
@@ -39,8 +41,12 @@ class ChatBot:
     def chat(self):
             encoding = AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")
             # encoding = tiktoken.get_encoding("cl100k_base")
+            encoding = AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")
+            # encoding = tiktoken.get_encoding("cl100k_base")
             while True:
                 user_input =input("Ask something: (type 'q' to terminate)").strip().lower()
+                
+                
                 
                 
                 if user_input == 'q':
