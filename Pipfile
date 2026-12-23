@@ -10,6 +10,7 @@ tiktoken = "*"
 transformers = "*"
 touch = "*"
 torch = "*"
+sentence-transformers = "*"
 
 [dev-packages]
 
