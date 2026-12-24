@@ -1,6 +1,6 @@
 from pypdf import PdfReader
 from langchain_core.documents import Document
-
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 def read_pdf_file(file_name):
     docs = []
@@ -13,10 +13,12 @@ def read_pdf_file(file_name):
     return docs
 
 def main():
-    docs = read_pdf_file('symptoms.pdf')
+    docs = read_pdf_file('symptoms.pdf') 
     
-    print(len(docs))
-    print(f'First document: {docs[0]}')
+    RecursiveCharacterTextSplitter.from_tiktoken_encoder(
+        chunk_size=110,
+        chunk_overlap=10        
+    )
 
 if __name__ == "__main__":
     main()

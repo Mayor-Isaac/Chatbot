@@ -13,6 +13,7 @@ torch = "*"
 sentence-transformers = "*"
 langchain = "*"
 pypdf = "*"
+langchain-text-splitters = "*"
 
 [dev-packages]
 
