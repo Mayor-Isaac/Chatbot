@@ -11,6 +11,8 @@ transformers = "*"
 touch = "*"
 torch = "*"
 sentence-transformers = "*"
+langchain = "*"
+pypdf = "*"
 
 [dev-packages]
 
