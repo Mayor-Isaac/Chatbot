@@ -1,4 +1,5 @@
 from pypdf import PdfReader
+import hashlib
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -15,6 +16,11 @@ vector_store = Chroma(
     persist_directory="./chroma",
     collection_metadata={"hnsw:space": "cosine"}
 )
+
+def generate_ids(docs):
+    return [
+        hashlib.md5(doc.page_content.encode()) for doc in docs
+    ]
 
 def read_pdf_file(file_name):
     docs = []
@@ -39,15 +45,23 @@ def main():
     # print(f'Length of chunks: {len(chunks)}')
     # print(f'First chunk: {chunks[0].page_content}')
     
-    texts = [chunk.page_content for chunk in chunks]
+    # texts = [chunk.page_content for chunk in chunks]
     
     # vectors = model.embed_documents(texts)
     
     # print(f'Length of vectors: {len(vectors)}')
     # print(f'First vector: {vectors[0]}')
     
-    vector_store.add_documents(chunks)
+    ids = generate_ids(chunks)
     
+    print(f'First: {ids[0]}')
+    
+    # vector_store.add_documents(chunks)
+    
+    # all_doc = vector_store.get()
+    
+    # print(f'Length of all documents: {len(all_doc['documents'])}')
+    # print(f'First document: {all_doc['documents'][0]}')
 
 if __name__ == "__main__":
     main()
