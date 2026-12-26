@@ -17,9 +17,9 @@ vector_store = Chroma(
     collection_metadata={"hnsw:space": "cosine"}
 )
 
-def generate_ids(docs):
+def generate_id(docs):
     return [
-        hashlib.md5(doc.page_content.encode()) for doc in docs
+        hashlib.md5(doc.page_content.encode()).hexdigest() for doc in docs
     ]
 
 def read_pdf_file(file_name):
@@ -52,16 +52,18 @@ def main():
     # print(f'Length of vectors: {len(vectors)}')
     # print(f'First vector: {vectors[0]}')
     
-    ids = generate_ids(chunks)
+    ids = generate_id(chunks)
     
-    print(f'First: {ids[0]}')
+    # print(f'First: {ids[0]}')
     
-    # vector_store.add_documents(chunks)
+    vector_store.add_documents(chunks, ids=ids)
     
-    # all_doc = vector_store.get()
+    all_doc = vector_store.get()
     
-    # print(f'Length of all documents: {len(all_doc['documents'])}')
-    # print(f'First document: {all_doc['documents'][0]}')
+    print(f'Length of all documents: {len(all_doc['documents'])}')
+    print(f'First ID: {all_doc['ids'][0]}')
+    print(f'First document: {all_doc['documents'][0]}')
+    print(f'First Metadata: {all_doc['metadatas'][0]}')
 
 if __name__ == "__main__":
     main()
